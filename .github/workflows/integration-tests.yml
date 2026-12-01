@@ -44,7 +44,7 @@ jobs:
       platforms: ${{ steps.matrix.outputs.platforms }}
     steps:
       - name: Check out sources
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}
           persist-credentials: false
@@ -77,7 +77,7 @@ jobs:
         platform: ${{ fromJSON(needs.prepare.outputs.platforms) }}
     steps:
       - name: Check out sources
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}
           persist-credentials: false

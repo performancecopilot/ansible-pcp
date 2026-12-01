@@ -46,7 +46,7 @@ jobs:
       ref: ${{ steps.request.outputs.ref }}
     steps:
       - name: Check out sources
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
