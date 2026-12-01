@@ -102,7 +102,7 @@ jobs:
         # ansible-core 2.22 (needed for targets such as Fedora 45 with
         # Python 3.15) requires Python 3.13 or newer, while the python3 of the
         # hosted runner is 3.12.
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.13"
 
