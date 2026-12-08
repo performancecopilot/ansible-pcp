@@ -1,1 +1,1 @@
-roles/pcp/library/pcp_push.py shebang  # Role module also exported through plugins/modules/pcp_push.py
+plugins/modules/pcp_push.py validate-modules:missing-gplv3-license

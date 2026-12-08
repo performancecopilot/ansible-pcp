@@ -1,12 +1,12 @@
 # Collections Plugins Directory
 
-The `pcp_push` module is maintained in `roles/pcp/library/pcp_push.py`.
-`plugins/modules/pcp_push.py` links to that file so the same implementation
+The `pcp_push` module is maintained in `plugins/modules/pcp_push.py`.
+`roles/pcp/library/pcp_push.py` links to that file so the same implementation
 works when PCP is used as a standalone or vendored role and as a collection
 role. Tasks use the short module name to support both loading methods.
 
-Consumers converting a wrapper role into another collection must also export
-the nested PCP role's `library/pcp_push.py` to that collection's
+Consumers wanting to use pcp as a standalone role must ensure that
+the nested PCP role's `library/pcp_push.py` points to the collection's
 `plugins/modules/`. Ansible does not load role-local libraries inside a
 collection. The short task name allows the exported module to resolve in the
 consumer's namespace without installing `performancecopilot.metrics` too.
