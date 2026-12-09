@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: MIT
 ---
+- name: Check installed PCP version
+  include_tasks: push_version.yml
+
 - name: Require push dictionaries
   assert:
     that:
@@ -11,7 +14,8 @@
   assert:
     that:
       - item.config.keys() | difference(item.fields) | length == 0
-      - item.config.enabled | default(false) is boolean
+      - item.config.enabled | d(false) is sameas true or
+        item.config.enabled | d(false) is sameas false
       - >-
         not item.config.enabled | default(false) or
         item.config.auth | default('none') in ['none', 'basic', 'mtls']
@@ -122,9 +126,6 @@
   fail:
     msg: "{{ __pcp_push_collector_settings.msg }}"
   when: __pcp_push_collector_settings.evaluated_to is defined
-
-- name: Check installed PCP version
-  include_tasks: push_version.yml
 
 - name: Validate caller managed TLS files
   include_tasks: push_tls_validate.yml
