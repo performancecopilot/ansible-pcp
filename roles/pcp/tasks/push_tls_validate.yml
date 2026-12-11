@@ -115,10 +115,27 @@
 
 - name: Reject certificates that are not yet valid
   assert:
+    # Certificates are usually issued on the controller, so a small clock
+    # discrepancy can leave the managed host clock slightly behind and
+    # notBefore slightly in the future even for a fresh, valid
+    # certificate.  Accept activation times up to pcp_cert_clock_skew
+    # seconds ahead of the managed host clock to tolerate this.
+    #
+    # Jinja does not expose timedelta, so a variable number of seconds
+    # cannot be added to the parsed current time as a datetime.  Instead,
+    # total_seconds() turns the difference between the activation time
+    # and the managed host time into a plain number for the comparison
+    # with the role variable.  The | int on the variable also copes with
+    # string values for it, for example from the command line.
+    #
+    # Keep the comparison inside this single that expression: a variable
+    # holding the datetime difference would be stringified when rendered
+    # on older ansible-core versions.
     that: >-
-      (item.stdout | regex_replace('^notBefore=', '') |
-       to_datetime('%b %d %H:%M:%S %Y %Z')) <=
-      (__pcp_push_tls_now.stdout | to_datetime('%Y-%m-%dT%H:%M:%SZ'))
+      ((item.stdout | regex_replace('^notBefore=', '') |
+       to_datetime('%b %d %H:%M:%S %Y %Z')) -
+       (__pcp_push_tls_now.stdout | to_datetime('%Y-%m-%dT%H:%M:%SZ'))
+       ).total_seconds() <= (pcp_cert_clock_skew | int)
     fail_msg: "Certificate is not yet valid: {{ item.item.value }}"
     quiet: true
   loop: >-

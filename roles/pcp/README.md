@@ -56,6 +56,10 @@ Additional performance metrics domain agents (PMDAs) that should be installed, b
 
 Additional PCP packages that should be installed, beyond the default set, to enable additional metrics, export to alternate data sinks, and so on.
 
+### pcp_cert_clock_skew: 120
+
+Integer seconds of certificate activation clock discrepancy tolerated when validating push TLS certificates.  Certificates are typically issued on another system, so their `notBefore` time can appear slightly in the future on the managed host.  Push TLS validation accepts activation times up to this many seconds ahead of the managed host clock, to tolerate a small discrepancy between the issuing system and the managed host.  The default is 120 seconds; set this to 0 to reject any certificate that is not yet active according to the managed host clock.
+
 ```yaml
 pcp_explicit_labels:
  environment: production
@@ -310,7 +314,9 @@ Check mode and offline image builds skip runtime probes and explicitly report
 that runtime collector compatibility remains unverified. They cannot establish
 that a collector is reachable or accepting the selected authentication policy.
 Certificate validity uses the managed host's current clock and does not require
-the caller to gather a `date_time` fact.
+the caller to gather a `date_time` fact.  Activation times up to
+`pcp_cert_clock_skew` seconds ahead of that clock are tolerated, to account
+for clock discrepancy with the issuing system.
 
 See PCP's [scaling guide](https://pcp.readthedocs.io/en/latest/HowTos/scaling/index.html)
 and [TLS guide](https://pcp.readthedocs.io/en/latest/QG/EncryptedConnections.html)

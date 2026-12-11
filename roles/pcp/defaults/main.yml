@@ -24,3 +24,7 @@ pcp_secure_logging: true
 
 # Fail on unsupported PCP; tests may end the host's play instead.
 pcp_fail_if_too_old: true
+
+# Tolerate push certificate activation times up to this many seconds
+# ahead of the managed host clock, for clock skew with the issuer.
+pcp_cert_clock_skew: 120
