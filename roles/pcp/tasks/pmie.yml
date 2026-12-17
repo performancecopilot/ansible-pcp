@@ -124,6 +124,33 @@
       __pcp_register_changed_target_hosts_controld is changed or
       __pcp_register_changed_target_hosts_single is changed }}"
 
+# The pmie_daily and pmie_check services, started by their timers, stop and
+# restart the pmie daemons themselves and hold the lock that pmie_check
+# needs in order to start the daemon.  On some platforms, e.g. CentOS/RHEL
+# 7, the pmie daemon runs as the unprivileged "pcp" user, so systemd cannot
+# use the non-root-owned PID file, and a pmie restart racing one of these
+# services fails with "Daemon never wrote its PID file. Failing." - wait
+# for them to finish first.  The systemd module is used without state or
+# enabled parameters, so it only queries the unit status and does not
+# change anything.  A unit that does not exist is reported with
+# ActiveState=inactive, and a running Type=oneshot service is reported as
+# activating, hence the ^act match for both active and activating.  With a
+# loop, the until condition and retries apply to each unit individually,
+# so each unit is polled until it is no longer active or activating.
+# Assisted by goose using model(s) GLM 5.3
+- name: Wait for the pmie maintenance services to finish
+  systemd:
+    name: "{{ item }}"
+  loop:
+    - pmie_daily.service
+    - pmie_check.service
+  register: __pcp_register_pmie_maintenance
+  until: >-
+    __pcp_register_pmie_maintenance.status.ActiveState is not search('^act')
+  retries: 30
+  delay: 5
+  when: __pcp_is_booted | bool
+
 - name: Ensure performance metric inference is running and enabled on boot
   service:
     name: pmie
@@ -137,3 +164,12 @@
     state: "{{ 'restarted' if __pcp_is_booted else omit }}"
     enabled: true
   when: __pcp_restart_pmie | bool
+  register: __pcp_register_restart_pmie
+  # A restart can still race with a maintenance run that begins after the
+  # wait above, or with the tail end of one that has just finished - retry
+  # a few times, systemd restarts pmie on its own (Restart=always), so
+  # the retry usually succeeds once the maintenance is done.
+  # Assisted by goose using model(s) GLM 5.3
+  until: __pcp_register_restart_pmie is not failed
+  retries: 3
+  delay: 10
